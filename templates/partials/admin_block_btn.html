@@ -1,0 +1,12 @@
+{{define "admin_block_btn"}}
+<button
+  hx-post="/admin/users/{{.ID}}/block"
+  hx-target="#block-{{.ID}}"
+  hx-swap="innerHTML"
+  class="px-3 py-1 rounded-lg text-xs font-medium transition-colors"
+  style="{{if .IsBlocked}}background:rgba(239,68,68,0.2);color:#ef4444{{else}}background:var(--bg-hover);color:var(--text-muted){{end}}"
+  onmouseover="this.style.opacity='0.8'"
+  onmouseout="this.style.opacity='1'">
+  {{if .IsBlocked}}Разблокировать{{else}}Заблокировать{{end}}
+</button>
+{{end}}

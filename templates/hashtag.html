@@ -1,0 +1,25 @@
+{{define "content"}}
+<div class="space-y-4">
+  <div class="flex items-center gap-3">
+    <div class="w-12 h-12 rounded-2xl bg-indigo-600/20 border border-indigo-600/30
+                flex items-center justify-center text-2xl font-black text-indigo-400">
+      #
+    </div>
+    <div>
+      <h1 class="text-xl font-bold text-white">#{{.Hashtag}}</h1>
+      <p class="text-xs text-gray-500">{{len .Posts}} публикаций</p>
+    </div>
+  </div>
+
+  <div class="flex flex-col gap-4 pt-2">
+    {{range .Posts}}
+      {{template "post_card" (dict "Post" . "UserID" $.UserID)}}
+    {{else}}
+      <div class="text-center py-16 text-gray-600">
+        <p class="text-4xl mb-3">#</p>
+        <p class="text-sm">По хэштегу #{{$.Hashtag}} ничего не найдено</p>
+      </div>
+    {{end}}
+  </div>
+</div>
+{{end}}

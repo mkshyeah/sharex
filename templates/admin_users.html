@@ -1,0 +1,71 @@
+{{define "content"}}
+<div class="space-y-5">
+
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-black" style="color:var(--text-main)">Пользователи</h1>
+      <p class="text-sm mt-0.5" style="color:var(--text-muted)">{{len .Users}} аккаунтов</p>
+    </div>
+    <a href="/admin" class="px-4 py-2 rounded-xl text-sm font-medium transition-colors"
+       style="background:var(--bg-hover);color:var(--text-muted)"
+       onmouseover="this.style.color=getComputedStyle(document.documentElement).getPropertyValue('--accent')"
+       onmouseout="this.style.color=getComputedStyle(document.documentElement).getPropertyValue('--text-muted')">
+      ← Дашборд
+    </a>
+  </div>
+
+  <div class="rounded-2xl overflow-hidden" style="background:var(--bg-surface);border:1px solid var(--border)">
+    <table class="w-full text-sm">
+      <thead>
+        <tr style="border-bottom:1px solid var(--border);background:var(--bg-hover)">
+          <th class="text-left px-4 py-3 font-semibold" style="color:var(--text-muted)">Пользователь</th>
+          <th class="text-left px-4 py-3 font-semibold hidden sm:table-cell" style="color:var(--text-muted)">Email</th>
+          <th class="text-center px-3 py-3 font-semibold" style="color:var(--text-muted)">Посты</th>
+          <th class="text-center px-3 py-3 font-semibold" style="color:var(--text-muted)">Подписчики</th>
+          <th class="text-center px-3 py-3 font-semibold" style="color:var(--text-muted)">Роль</th>
+          <th class="text-center px-3 py-3 font-semibold" style="color:var(--text-muted)">Блок</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{range .Users}}
+        <tr id="user-row-{{.ID}}" style="border-bottom:1px solid var(--border)"
+            {{if .IsBlocked}}style="opacity:0.5"{{end}}>
+          <!-- Avatar + name -->
+          <td class="px-4 py-3">
+            <a href="/users/{{.Username}}" class="flex items-center gap-3 hover:opacity-80 transition-opacity">
+              {{if .AvatarURL}}
+              <img src="{{.AvatarURL}}" class="w-8 h-8 rounded-full object-cover flex-shrink-0"/>
+              {{else}}
+              <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold text-white flex-shrink-0"
+                   style="background:var(--accent)">{{initial .Username}}</div>
+              {{end}}
+              <div>
+                <p class="font-semibold" style="color:var(--text-main)">@{{.Username}}</p>
+                <p class="text-xs" style="color:var(--text-muted)">{{.CreatedAt.Format "02.01.2006"}}</p>
+              </div>
+            </a>
+          </td>
+          <!-- Email -->
+          <td class="px-4 py-3 hidden sm:table-cell" style="color:var(--text-muted)">{{.Email}}</td>
+          <!-- Stats -->
+          <td class="px-3 py-3 text-center font-semibold" style="color:var(--text-main)">{{.PostCount}}</td>
+          <td class="px-3 py-3 text-center font-semibold" style="color:var(--text-main)">{{.FollowerCount}}</td>
+          <!-- Admin role toggle -->
+          <td class="px-3 py-3 text-center">
+            <div id="role-{{.ID}}">
+              {{template "admin_role_btn" (dict "ID" .ID "IsAdmin" .IsAdmin)}}
+            </div>
+          </td>
+          <!-- Block toggle -->
+          <td class="px-3 py-3 text-center">
+            <div id="block-{{.ID}}">
+              {{template "admin_block_btn" (dict "ID" .ID "IsBlocked" .IsBlocked)}}
+            </div>
+          </td>
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+  </div>
+</div>
+{{end}}

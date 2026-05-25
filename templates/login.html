@@ -1,0 +1,53 @@
+{{define "content"}}
+<div class="max-w-sm mx-auto mt-16">
+  <div class="text-center mb-8">
+    <h1 class="text-3xl font-black text-white">Share<span class="text-indigo-400">X</span></h1>
+    <p class="text-gray-400 mt-2 text-sm">Войдите, чтобы продолжить</p>
+  </div>
+
+  <div class="bg-gray-900 rounded-2xl p-6 border border-gray-800 shadow-xl">
+    {{if .Error}}
+    <div class="bg-red-900/40 border border-red-700 text-red-300 text-sm rounded-lg px-4 py-3 mb-5">
+      {{.Error}}
+    </div>
+    {{end}}
+
+    <form method="POST" action="/login" class="flex flex-col gap-4">
+      <div>
+        <label class="block text-xs font-medium text-gray-400 mb-1.5">Email</label>
+        <input
+          type="email" name="email" required
+          placeholder="you@example.com"
+          class="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2.5 text-sm
+                 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent
+                 placeholder-gray-500 transition"
+        />
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-gray-400 mb-1.5">Пароль</label>
+        <input
+          type="password" name="password" required
+          placeholder="••••••••"
+          class="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2.5 text-sm
+                 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent
+                 placeholder-gray-500 transition"
+        />
+      </div>
+      <button
+        type="submit"
+        class="mt-1 w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold
+               py-2.5 rounded-lg transition-colors text-sm"
+      >
+        Войти
+      </button>
+    </form>
+  </div>
+
+  <p class="text-center text-sm text-gray-500 mt-5">
+    Нет аккаунта?
+    <a href="/register" class="text-indigo-400 hover:text-indigo-300 font-medium transition-colors">
+      Зарегистрироваться
+    </a>
+  </p>
+</div>
+{{end}}

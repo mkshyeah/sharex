@@ -1,0 +1,30 @@
+{{define "chat_message"}}
+<div id="msg-{{.Msg.ID}}"
+     class="flex htmx-added {{if eq .Msg.SenderID .UserID}}justify-end{{else}}justify-start{{end}}">
+  <div class="max-w-xs lg:max-w-sm">
+    {{if ne .Msg.SenderID .UserID}}
+    <p class="text-xs mb-1 ml-1" style="color:var(--text-muted)">@{{.Msg.SenderName}}</p>
+    {{end}}
+    <div class="px-4 py-2.5 rounded-2xl text-sm"
+         style="{{if eq .Msg.SenderID .UserID}}background:var(--accent);color:#fff{{else}}background:var(--bg-hover);color:var(--text-main){{end}}">
+      {{if .Msg.Content}}<p class="break-words leading-relaxed">{{.Msg.Content}}</p>{{end}}
+      {{if eq .Msg.MediaType "audio"}}
+        <audio controls src="{{.Msg.MediaURL}}" class="mt-2 w-full max-w-[220px]"></audio>
+      {{else if eq .Msg.MediaType "image"}}
+        <img src="{{.Msg.MediaURL}}" alt="image" class="mt-2 rounded-xl max-w-[220px] max-h-48 object-cover"/>
+      {{else if eq .Msg.MediaType "post_share"}}
+        {{if .Msg.SharedPost}}
+        <div class="mt-2 rounded-xl p-3" style="background:rgba(0,0,0,0.2)">
+          <p class="text-xs font-semibold mb-1 opacity-80">🔗 Пост от @{{.Msg.SharedPost.Username}}</p>
+          <p class="text-xs opacity-90 line-clamp-3">{{.Msg.SharedPost.Content}}</p>
+        </div>
+        {{end}}
+      {{end}}
+    </div>
+    <p class="text-xs mt-1 {{if eq .Msg.SenderID .UserID}}text-right mr-1{{else}}ml-1{{end}}"
+       style="color:var(--text-muted)">
+      {{.Msg.CreatedAt.Format "15:04"}}
+    </p>
+  </div>
+</div>
+{{end}}

@@ -1,0 +1,35 @@
+{{define "comment"}}
+<div class="flex gap-2.5 py-2.5 htmx-added" id="comment-{{.ID}}">
+  <a href="/users/{{.Username}}" class="flex-shrink-0">
+    <div class="w-7 h-7 rounded-full flex items-center justify-center
+                text-xs font-bold hover:opacity-80 transition-opacity select-none"
+         style="background:var(--bg-hover);color:var(--text-muted)">
+      {{initial .Username}}
+    </div>
+  </a>
+  <div class="flex-1 min-w-0">
+    <div class="flex items-baseline gap-2 flex-wrap">
+      <a href="/users/{{.Username}}"
+         class="text-xs font-semibold transition-colors hover:underline"
+         style="color:var(--text-main)">
+        @{{.Username}}
+      </a>
+      <span class="text-xs" style="color:var(--text-muted)">
+        {{.CreatedAt.Format "02.01 · 15:04"}}
+      </span>
+    </div>
+    {{if .Content}}
+    <p class="text-sm mt-0.5 break-words" style="color:var(--text-main)">{{.Content}}</p>
+    {{end}}
+    {{if .MediaURL}}
+    <div class="mt-1.5">
+      {{if eq .MediaType "gif"}}
+        <img src="{{.MediaURL}}" alt="gif" class="rounded-lg max-h-40 max-w-xs object-contain"/>
+      {{else}}
+        <img src="{{.MediaURL}}" alt="media" class="rounded-lg max-h-48 max-w-xs object-cover"/>
+      {{end}}
+    </div>
+    {{end}}
+  </div>
+</div>
+{{end}}

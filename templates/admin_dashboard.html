@@ -1,0 +1,163 @@
+{{define "stat_card"}}
+<div class="rounded-2xl p-4 relative overflow-hidden transition-transform hover:-translate-y-0.5"
+     style="background:var(--bg-surface);border:1px solid var(--border)">
+  <div class="absolute inset-0 opacity-5 rounded-2xl" style="background:{{.Color}}"></div>
+  <div class="text-2xl mb-2">{{.Icon}}</div>
+  <div class="text-2xl font-black tabular-nums" style="color:{{.Color}}">{{.Value}}</div>
+  <div class="text-xs font-semibold mt-0.5" style="color:var(--text-main)">{{.Label}}</div>
+  <div class="text-xs mt-0.5" style="color:var(--text-muted)">{{.Sub}}</div>
+</div>
+{{end}}
+
+{{define "content"}}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+<div class="space-y-6">
+
+  <!-- Заголовок -->
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-black" style="color:var(--text-main)">Панель управления</h1>
+      <p class="text-sm mt-0.5" style="color:var(--text-muted)">Аналитика и статистика в реальном времени</p>
+    </div>
+    <div class="flex gap-2">
+      <a href="/admin/users" class="px-4 py-2 rounded-xl text-sm font-medium transition-colors"
+         style="background:var(--bg-hover);color:var(--text-muted)"
+         onmouseover="this.style.color=getComputedStyle(document.documentElement).getPropertyValue('--text-main')"
+         onmouseout="this.style.color=getComputedStyle(document.documentElement).getPropertyValue('--text-muted')">
+        Пользователи
+      </a>
+      <a href="/admin/posts" class="px-4 py-2 rounded-xl text-sm font-medium transition-colors"
+         style="background:var(--bg-hover);color:var(--text-muted)"
+         onmouseover="this.style.color=getComputedStyle(document.documentElement).getPropertyValue('--text-main')"
+         onmouseout="this.style.color=getComputedStyle(document.documentElement).getPropertyValue('--text-muted')">
+        Посты
+      </a>
+    </div>
+  </div>
+
+  <!-- Stat cards -->
+  <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+    {{template "stat_card" (dict "Icon" "👥" "Label" "Пользователи" "Value" .Stats.TotalUsers "Sub" (printf "+%d сегодня" .Stats.NewUsersToday) "Color" "#6366f1")}}
+    {{template "stat_card" (dict "Icon" "📝" "Label" "Публикации"   "Value" .Stats.TotalPosts    "Sub" "всего постов"  "Color" "#22c55e")}}
+    {{template "stat_card" (dict "Icon" "❤️" "Label" "Лайки"        "Value" .Stats.TotalLikes    "Sub" "всего лайков"  "Color" "#ef4444")}}
+    {{template "stat_card" (dict "Icon" "💬" "Label" "Комментарии"  "Value" .Stats.TotalComments "Sub" "всего комментариев" "Color" "#f59e0b")}}
+    {{template "stat_card" (dict "Icon" "💌" "Label" "Сообщения"    "Value" .Stats.TotalMessages "Sub" "в чатах"       "Color" "#06b6d4")}}
+    {{template "stat_card" (dict "Icon" "🗨️" "Label" "Чаты"         "Value" .Stats.TotalChats    "Sub" "активных диалогов" "Color" "#8b5cf6")}}
+  </div>
+
+  <!-- Charts row 1 -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+    <!-- Регистрации -->
+    <div class="rounded-2xl p-5" style="background:var(--bg-surface);border:1px solid var(--border)">
+      <h3 class="font-semibold text-sm mb-4" style="color:var(--text-main)">Регистрации за 30 дней</h3>
+      <canvas id="chart-regs" height="180"></canvas>
+    </div>
+
+    <!-- Посты -->
+    <div class="rounded-2xl p-5" style="background:var(--bg-surface);border:1px solid var(--border)">
+      <h3 class="font-semibold text-sm mb-4" style="color:var(--text-main)">Новые посты за 30 дней</h3>
+      <canvas id="chart-posts" height="180"></canvas>
+    </div>
+  </div>
+
+  <!-- Charts row 2 -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+    <!-- Лайки -->
+    <div class="rounded-2xl p-5" style="background:var(--bg-surface);border:1px solid var(--border)">
+      <h3 class="font-semibold text-sm mb-4" style="color:var(--text-main)">Активность (лайки) за 30 дней</h3>
+      <canvas id="chart-likes" height="180"></canvas>
+    </div>
+
+    <!-- Топ хэштеги -->
+    <div class="rounded-2xl p-5" style="background:var(--bg-surface);border:1px solid var(--border)">
+      <h3 class="font-semibold text-sm mb-4" style="color:var(--text-main)">Топ хэштегов</h3>
+      {{if .Tags}}
+      <canvas id="chart-tags" height="180"></canvas>
+      {{else}}
+      <div class="flex items-center justify-center h-32" style="color:var(--text-muted)">
+        <p class="text-sm">Хэштегов пока нет</p>
+      </div>
+      {{end}}
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function(){
+  var accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+  var border = getComputedStyle(document.documentElement).getPropertyValue('--border').trim();
+  var textMuted = getComputedStyle(document.documentElement).getPropertyValue('--text-muted').trim();
+
+  Chart.defaults.color = textMuted;
+  Chart.defaults.borderColor = border;
+  Chart.defaults.font.family = 'system-ui, sans-serif';
+
+  function lineChart(id, data, color, label) {
+    var labels = data.map(function(d){ return d.day; });
+    var vals   = data.map(function(d){ return d.count; });
+    new Chart(document.getElementById(id), {
+      type: 'line',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: label,
+          data: vals,
+          borderColor: color,
+          backgroundColor: color + '22',
+          borderWidth: 2,
+          fill: true,
+          tension: 0.4,
+          pointRadius: 3,
+          pointHoverRadius: 5,
+          pointBackgroundColor: color,
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { ticks: { maxTicksLimit: 8, maxRotation: 0 } },
+          y: { beginAtZero: true, ticks: { precision: 0 } }
+        }
+      }
+    });
+  }
+
+  var regs  = {{toJSON .Regs}};
+  var posts = {{toJSON .Posts}};
+  var likes = {{toJSON .Likes}};
+
+  lineChart('chart-regs',  regs,  '#6366f1', 'Регистрации');
+  lineChart('chart-posts', posts, '#22c55e', 'Посты');
+  lineChart('chart-likes', likes, '#ef4444', 'Лайки');
+
+  {{if .Tags}}
+  var tags = {{toJSON .Tags}};
+  var tagColors = ['#6366f1','#22c55e','#ef4444','#f59e0b','#06b6d4','#8b5cf6','#ec4899','#14b8a6'];
+  new Chart(document.getElementById('chart-tags'), {
+    type: 'doughnut',
+    data: {
+      labels: tags.map(function(t){ return '#' + t.tag; }),
+      datasets: [{
+        data: tags.map(function(t){ return t.count; }),
+        backgroundColor: tagColors,
+        borderWidth: 0,
+        hoverOffset: 8,
+      }]
+    },
+    options: {
+      responsive: true,
+      cutout: '65%',
+      plugins: {
+        legend: { position: 'right', labels: { boxWidth: 12, padding: 12 } }
+      }
+    }
+  });
+  {{end}}
+})();
+</script>
+{{end}}

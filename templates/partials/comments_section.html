@@ -1,0 +1,52 @@
+{{define "comments_section"}}
+<div class="mt-3 pt-3" style="border-top:1px solid var(--border)">
+
+  <!-- Список комментариев -->
+  <div id="comment-list-{{.PostID}}">
+    {{range .Comments}}
+      {{template "comment" .}}
+    {{else}}
+      <p class="text-xs py-2" style="color:var(--text-muted)">
+        Комментариев пока нет. Будьте первым!
+      </p>
+    {{end}}
+  </div>
+
+  <!-- Форма добавления комментария с медиа -->
+  <form
+    hx-post="/posts/{{.PostID}}/comments"
+    hx-target="#comment-list-{{.PostID}}"
+    hx-swap="beforeend"
+    hx-encoding="multipart/form-data"
+    hx-on::after-request="if(event.detail.successful){ this.reset(); document.getElementById('cm-label-{{.PostID}}').textContent='📎' }"
+    class="flex gap-2 mt-3 items-center"
+  >
+    <!-- Прикрепить медиа -->
+    <label class="cursor-pointer shrink-0 text-sm px-2 py-2 rounded-lg transition-colors"
+           style="color:var(--text-muted);background:var(--bg-hover)"
+           onmouseover="this.style.color=getComputedStyle(document.documentElement).getPropertyValue('--accent')"
+           onmouseout="this.style.color=getComputedStyle(document.documentElement).getPropertyValue('--text-muted')"
+           title="Прикрепить изображение или GIF">
+      <span id="cm-label-{{.PostID}}">📎</span>
+      <input type="file" name="media" accept="image/*" class="hidden"
+             onchange="document.getElementById('cm-label-{{.PostID}}').textContent = this.files[0] ? '✅' : '📎'"/>
+    </label>
+
+    <input
+      type="text"
+      name="content"
+      maxlength="300"
+      placeholder="Написать комментарий..."
+      class="flex-1 rounded-lg px-3 py-2 text-xs focus:outline-none focus:ring-2 transition"
+      style="background:var(--bg-hover);border:1px solid var(--border);color:var(--text-main)"
+    />
+    <button type="submit"
+            class="shrink-0 px-3 py-2 rounded-lg transition-colors text-sm font-medium"
+            style="background:var(--bg-hover);color:var(--text-muted)"
+            onmouseover="this.style.background=getComputedStyle(document.documentElement).getPropertyValue('--accent');this.style.color='#fff'"
+            onmouseout="this.style.background=getComputedStyle(document.documentElement).getPropertyValue('--bg-hover');this.style.color=getComputedStyle(document.documentElement).getPropertyValue('--text-muted')">
+      →
+    </button>
+  </form>
+</div>
+{{end}}

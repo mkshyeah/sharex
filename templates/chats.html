@@ -1,0 +1,57 @@
+{{define "content"}}
+<div class="space-y-5">
+
+  <div class="flex items-center justify-between">
+    <h1 class="text-xl font-bold" style="color:var(--text-main)">Сообщения</h1>
+    <a href="/search"
+       class="text-sm px-3 py-1.5 rounded-lg transition-colors"
+       style="color:var(--text-muted);background:var(--bg-hover)"
+       onmouseover="this.style.color=getComputedStyle(document.documentElement).getPropertyValue('--accent')"
+       onmouseout="this.style.color=getComputedStyle(document.documentElement).getPropertyValue('--text-muted')">
+      + Новый чат
+    </a>
+  </div>
+
+  <div class="rounded-2xl overflow-hidden" style="background:var(--bg-surface);border:1px solid var(--border)">
+    {{range .Chats}}
+    <a href="/chats/{{.ID}}"
+       class="flex items-center gap-3 px-4 py-3.5 transition-colors"
+       style="border-bottom:1px solid var(--border)"
+       onmouseover="this.style.background=getComputedStyle(document.documentElement).getPropertyValue('--bg-hover')"
+       onmouseout="this.style.background=''">
+      <!-- Аватар -->
+      {{if .OtherAvatar}}
+      <img src="{{.OtherAvatar}}" alt="avatar"
+           class="w-11 h-11 rounded-full object-cover shrink-0"/>
+      {{else}}
+      <div class="w-11 h-11 rounded-full flex items-center justify-center font-bold text-white shrink-0"
+           style="background:var(--accent)">
+        {{initial .OtherUser}}
+      </div>
+      {{end}}
+
+      <div class="flex-1 min-w-0">
+        <div class="flex items-baseline justify-between">
+          <span class="text-sm font-semibold" style="color:var(--text-main)">@{{.OtherUser}}</span>
+          <span class="text-xs shrink-0 ml-2" style="color:var(--text-muted)">
+            {{.UpdatedAt.Format "02.01 · 15:04"}}
+          </span>
+        </div>
+        <p class="text-xs truncate mt-0.5" style="color:var(--text-muted)">
+          {{if .LastSender}}{{.LastSender}}: {{end}}{{.LastMessage}}
+        </p>
+      </div>
+    </a>
+    {{else}}
+    <div class="text-center py-16" style="color:var(--text-muted)">
+      <p class="text-4xl mb-3">💬</p>
+      <p class="text-sm">Чатов пока нет</p>
+      <a href="/search" class="mt-3 inline-block text-sm hover:underline" style="color:var(--accent)">
+        Найти пользователя →
+      </a>
+    </div>
+    {{end}}
+  </div>
+
+</div>
+{{end}}

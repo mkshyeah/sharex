@@ -1,0 +1,148 @@
+{{define "stories_bar"}}
+<!-- Скрытая форма для загрузки истории -->
+<form id="story-upload-form" action="/stories" method="POST" enctype="multipart/form-data" style="display:none">
+  <input id="story-file-input" type="file" name="media" accept="image/*"/>
+</form>
+
+<div class="mb-5">
+  <div class="flex gap-3 overflow-x-auto pb-2" style="scrollbar-width:none">
+
+    <!-- Кнопка добавить историю -->
+    <div class="flex flex-col items-center gap-1.5 shrink-0">
+      <button type="button" onclick="document.getElementById('story-file-input').click()"
+              class="w-14 h-14 rounded-full flex items-center justify-center border-2 border-dashed transition-colors"
+              style="border-color:var(--text-muted);background:var(--bg-hover)"
+              onmouseover="this.style.borderColor=getComputedStyle(document.documentElement).getPropertyValue('--accent')"
+              onmouseout="this.style.borderColor=getComputedStyle(document.documentElement).getPropertyValue('--text-muted')">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none"
+             viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"
+             style="color:var(--text-muted)">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+        </svg>
+      </button>
+      <span class="text-xs" style="color:var(--text-muted)">Добавить</span>
+    </div>
+
+    <!-- Истории -->
+    {{range .Stories}}
+    <div class="flex flex-col items-center gap-1.5 shrink-0">
+      <button type="button"
+              onclick="openStory({{.ID}}, '{{.MediaURL}}', '{{.Username}}', '{{.AvatarURL}}', '{{.ExpiresAt.Format "2006-01-02T15:04:05Z07:00"}}')"
+              class="w-14 h-14 rounded-full overflow-hidden transition-transform hover:scale-105
+                     {{if .ViewedByMe}}story-seen{{else}}story-ring{{end}}">
+        {{if .AvatarURL}}
+          <img src="{{.AvatarURL}}" alt="{{.Username}}" class="w-full h-full object-cover"/>
+        {{else}}
+          <div class="w-full h-full flex items-center justify-center font-bold text-lg"
+               style="background:var(--accent);color:#fff">
+            {{initial .Username}}
+          </div>
+        {{end}}
+      </button>
+      <span class="text-xs truncate max-w-[56px]" style="color:var(--text-muted)">{{.Username}}</span>
+    </div>
+    {{end}}
+
+  </div>
+</div>
+
+<!-- Модальное окно просмотра истории (Instagram-стиль) -->
+<div id="story-modal" class="fixed inset-0 z-50 hidden items-center justify-center"
+     style="background:rgba(0,0,0,0.95)" onclick="closeStory()">
+  <div class="relative w-full max-w-[360px] mx-4" style="aspect-ratio:9/16;max-height:90vh"
+       onclick="event.stopPropagation()">
+    <!-- Прогресс-бар (24ч автопоказ) -->
+    <div class="absolute top-3 left-3 right-3 z-10">
+      <div class="h-0.5 rounded-full" style="background:rgba(255,255,255,0.3)">
+        <div id="story-progress" class="h-full rounded-full" style="background:#fff;width:0%;transition:width linear"></div>
+      </div>
+    </div>
+    <!-- Шапка: аватар + имя + время -->
+    <div class="absolute top-6 left-3 right-10 z-10 flex items-center gap-2">
+      <div id="story-avatar" class="w-8 h-8 rounded-full overflow-hidden flex-shrink-0" style="border:1.5px solid #fff"></div>
+      <span id="story-username" class="text-white text-sm font-semibold drop-shadow"></span>
+      <span id="story-time" class="text-white/70 text-xs ml-auto"></span>
+    </div>
+    <!-- Фото -->
+    <img id="story-img" src="" alt="story"
+         class="w-full h-full object-cover rounded-2xl"/>
+    <!-- Кнопка закрыть -->
+    <button type="button" onclick="closeStory()"
+            class="absolute top-3 right-3 z-20 text-white bg-black/50 rounded-full p-1.5 transition-colors"
+            style="top:0.75rem">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none"
+           viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/>
+      </svg>
+    </button>
+  </div>
+</div>
+
+<script>
+  document.getElementById('story-file-input').addEventListener('change', function() {
+    if (this.files.length > 0) {
+      document.getElementById('story-upload-form').submit();
+    }
+  });
+
+  var _storyTimer = null;
+
+  function openStory(id, url, username, avatarUrl, expiresAt) {
+    document.getElementById('story-img').src = url;
+
+    // Шапка: имя
+    document.getElementById('story-username').textContent = '@' + username;
+
+    // Аватар
+    var avatarEl = document.getElementById('story-avatar');
+    if (avatarUrl) {
+      avatarEl.innerHTML = '<img src="' + avatarUrl + '" class="w-full h-full object-cover"/>';
+    } else {
+      avatarEl.innerHTML = '<div style="width:100%;height:100%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700">' + username[0].toUpperCase() + '</div>';
+    }
+
+    // Время до истечения
+    var expires = new Date(expiresAt);
+    var now = new Date();
+    var diffMs = expires - now;
+    var hoursLeft = Math.max(0, Math.floor(diffMs / 3600000));
+    var minsLeft  = Math.max(0, Math.floor((diffMs % 3600000) / 60000));
+    var timeStr = hoursLeft > 0 ? hoursLeft + 'ч ' + minsLeft + 'м' : minsLeft + 'м';
+    document.getElementById('story-time').textContent = timeStr;
+
+    // Прогресс-бар: показывает сколько из 24ч прошло
+    var totalMs = 24 * 3600 * 1000;
+    var elapsed = totalMs - diffMs;
+    var pct = Math.min(100, Math.max(0, (elapsed / totalMs) * 100));
+    var bar = document.getElementById('story-progress');
+    bar.style.transition = 'none';
+    bar.style.width = pct + '%';
+    // Анимируем до 100% за оставшееся время
+    if (diffMs > 0) {
+      setTimeout(function() {
+        bar.style.transition = 'width ' + Math.round(diffMs / 1000) + 's linear';
+        bar.style.width = '100%';
+      }, 50);
+    }
+
+    var modal = document.getElementById('story-modal');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+
+    fetch('/stories/' + id + '/view', { method: 'POST' });
+
+    // Автозакрытие через 5 секунд (опционально)
+    clearTimeout(_storyTimer);
+    _storyTimer = setTimeout(closeStory, 5000);
+  }
+
+  function closeStory() {
+    clearTimeout(_storyTimer);
+    var modal = document.getElementById('story-modal');
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+    document.getElementById('story-img').src = '';
+    document.getElementById('story-progress').style.width = '0%';
+  }
+</script>
+{{end}}

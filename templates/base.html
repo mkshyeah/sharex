@@ -1,0 +1,331 @@
+{{define "base"}}
+<!DOCTYPE html>
+<html lang="ru" data-theme="default">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShareX</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/htmx.org@2.0.4" defer></script>
+  <style>
+    /* ── Animations ── */
+    .htmx-added { animation: fadeSlide 0.25s ease forwards; }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(-6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Theme variables ── */
+    :root {
+      --bg-base:    #030712;
+      --bg-surface: #111827;
+      --bg-hover:   #1f2937;
+      --border:     #1f2937;
+      --text-main:  #f9fafb;
+      --text-muted: #6b7280;
+      --accent:     #6366f1;
+      --accent-h:   #818cf8;
+      --accent-bg:  #312e81;
+    }
+    [data-theme="red"] {
+      --bg-base:    #0c0505;
+      --bg-surface: #1c0a0a;
+      --bg-hover:   #2d1111;
+      --border:     #3b1515;
+      --text-main:  #fef2f2;
+      --text-muted: #9f7070;
+      --accent:     #ef4444;
+      --accent-h:   #f87171;
+      --accent-bg:  #7f1d1d;
+    }
+    [data-theme="green"] {
+      --bg-base:    #020c05;
+      --bg-surface: #071a0e;
+      --bg-hover:   #0d2b18;
+      --border:     #14532d;
+      --text-main:  #f0fdf4;
+      --text-muted: #6b9e7e;
+      --accent:     #22c55e;
+      --accent-h:   #4ade80;
+      --accent-bg:  #14532d;
+    }
+    [data-theme="minimal"] {
+      --bg-base:    #ffffff;
+      --bg-surface: #f9fafb;
+      --bg-hover:   #f3f4f6;
+      --border:     #e5e7eb;
+      --text-main:  #111827;
+      --text-muted: #6b7280;
+      --accent:     #111827;
+      --accent-h:   #374151;
+      --accent-bg:  #f3f4f6;
+    }
+
+    /* ── Apply theme vars ── */
+    html { background-color: var(--bg-base); }
+    body { background-color: var(--bg-base); color: var(--text-main); }
+    .t-surface  { background-color: var(--bg-surface); border-color: var(--border); }
+    .t-hover:hover { background-color: var(--bg-hover); }
+    .t-border   { border-color: var(--border); }
+    .t-muted    { color: var(--text-muted); }
+    .t-accent   { color: var(--accent); }
+    .t-accent-bg { background-color: var(--accent); }
+    .t-accent-bg:hover { background-color: var(--accent-h); }
+
+    /* Stories ring */
+    .story-ring  { outline: 2.5px solid var(--accent); outline-offset: 2px; }
+    .story-seen  { outline-color: var(--text-muted); }
+
+    /* Scrollbar thin */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--bg-base); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+  </style>
+</head>
+<body class="min-h-screen antialiased" style="background:var(--bg-base);color:var(--text-main)">
+
+  <!-- Nav -->
+  <nav style="background:var(--bg-surface);border-bottom:1px solid var(--border)"
+       class="sticky top-0 z-20 shadow-lg">
+    <div class="max-w-6xl mx-auto px-4 py-2.5 flex items-center gap-3">
+
+      <!-- Logo -->
+      <a href="/" class="text-xl font-black tracking-tight shrink-0" style="color:var(--accent)">
+        Share<span style="color:var(--text-main)">X</span>
+      </a>
+
+      <!-- Search -->
+      <form action="/search" method="GET" class="flex-1 max-w-sm">
+        <div class="relative">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+               fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"
+               style="color:var(--text-muted)">
+            <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/>
+          </svg>
+          <input type="search" name="q" placeholder="Поиск людей и постов..."
+                 style="background:var(--bg-hover);border:1px solid var(--border);color:var(--text-main)"
+                 class="w-full rounded-xl pl-9 pr-4 py-2 text-sm focus:outline-none transition"/>
+        </div>
+      </form>
+
+      <div class="ml-auto flex items-center gap-0.5">
+
+        {{if .NavUser}}
+        <!-- Чаты -->
+        <a href="/chats" title="Чаты"
+           class="p-2 rounded-lg transition-colors relative"
+           style="color:var(--text-muted)"
+           onmouseover="this.style.color=getComputedStyle(document.documentElement).getPropertyValue('--text-main');this.style.background=getComputedStyle(document.documentElement).getPropertyValue('--bg-hover')"
+           onmouseout="this.style.color=getComputedStyle(document.documentElement).getPropertyValue('--text-muted');this.style.background=''">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.625 9.75a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H8.25m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H12m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0h-.375m-13.5 3.01c0 1.6 1.123 2.994 2.707 3.227 1.087.16 2.185.283 3.293.369V21l4.184-4.183a1.14 1.14 0 0 1 .778-.332 48.294 48.294 0 0 0 5.83-.498c1.585-.233 2.708-1.626 2.708-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0 0 12 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018Z"/>
+          </svg>
+        </a>
+
+        <!-- Закладки -->
+        <a href="/bookmarks" title="Закладки"
+           class="p-2 rounded-lg transition-colors"
+           style="color:var(--text-muted)"
+           onmouseover="this.style.color=getComputedStyle(document.documentElement).getPropertyValue('--text-main');this.style.background=getComputedStyle(document.documentElement).getPropertyValue('--bg-hover')"
+           onmouseout="this.style.color=getComputedStyle(document.documentElement).getPropertyValue('--text-muted');this.style.background=''">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0 1 11.186 0Z"/>
+          </svg>
+        </a>
+
+        <!-- Уведомления -->
+        <div hx-get="/notifications/count"
+             hx-trigger="load, every 30s"
+             hx-swap="innerHTML"
+             class="relative p-2"></div>
+
+        <!-- Theme switcher -->
+        <div class="relative">
+          <button id="theme-btn" title="Тема"
+                  class="p-2 rounded-lg transition-colors"
+                  style="color:var(--text-muted)"
+                  onmouseover="this.style.background=getComputedStyle(document.documentElement).getPropertyValue('--bg-hover')"
+                  onmouseout="this.style.background=''">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4.098 19.902a3.75 3.75 0 0 0 5.304 0l6.401-6.402M6.75 21A3.75 3.75 0 0 1 3 17.25V4.125C3 3.504 3.504 3 4.125 3h5.25c.621 0 1.125.504 1.125 1.125v4.072M6.75 21a3.75 3.75 0 0 0 3.75-3.75V8.197M6.75 21h13.125c.621 0 1.125-.504 1.125-1.125v-5.25c0-.621-.504-1.125-1.125-1.125h-4.072M10.5 8.197l2.88-2.88c.438-.439 1.15-.439 1.59 0l3.712 3.713c.44.44.44 1.152 0 1.59l-2.879 2.88M6.75 17.25h.008v.008H6.75v-.008Z"/>
+            </svg>
+          </button>
+          <div id="theme-menu" class="hidden absolute right-0 top-full mt-1 w-48 rounded-xl shadow-xl z-50 overflow-hidden"
+               style="background:var(--bg-surface);border:1px solid var(--border)">
+            <button onclick="setTheme('default')" class="w-full text-left px-4 py-2.5 text-sm transition-colors" style="color:var(--text-main)" onmouseover="this.style.background=getComputedStyle(document.documentElement).getPropertyValue('--bg-hover')" onmouseout="this.style.background=''">🌑 Тёмная</button>
+            <button onclick="setTheme('red')"     class="w-full text-left px-4 py-2.5 text-sm transition-colors" style="color:var(--text-main)" onmouseover="this.style.background=getComputedStyle(document.documentElement).getPropertyValue('--bg-hover')" onmouseout="this.style.background=''">🔴 Красная</button>
+            <button onclick="setTheme('green')"   class="w-full text-left px-4 py-2.5 text-sm transition-colors" style="color:var(--text-main)" onmouseover="this.style.background=getComputedStyle(document.documentElement).getPropertyValue('--bg-hover')" onmouseout="this.style.background=''">🟢 Зелёная</button>
+            <button onclick="setTheme('minimal')" class="w-full text-left px-4 py-2.5 text-sm transition-colors" style="color:var(--text-main)" onmouseover="this.style.background=getComputedStyle(document.documentElement).getPropertyValue('--bg-hover')" onmouseout="this.style.background=''">⬜ Минималистичная</button>
+          </div>
+        </div>
+
+        <!-- Avatar dropdown -->
+        <div class="relative ml-1">
+          <button id="avatar-btn" onclick="toggleAvatarMenu()" class="flex items-center gap-2 rounded-xl px-2 py-1.5 transition-colors"
+                  style="background:var(--bg-hover)"
+                  onmouseover="this.style.background=getComputedStyle(document.documentElement).getPropertyValue('--border')"
+                  onmouseout="this.style.background=getComputedStyle(document.documentElement).getPropertyValue('--bg-hover')">
+            {{if .NavUser.AvatarURL}}
+            <img src="{{.NavUser.AvatarURL}}" alt="avatar"
+                 class="w-7 h-7 rounded-full object-cover ring-2"
+                 style="ring-color:var(--accent)"/>
+            {{else}}
+            <div class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold text-white"
+                 style="background:var(--accent)">
+              {{initial .NavUser.Username}}
+            </div>
+            {{end}}
+            <span class="text-sm font-medium hidden sm:block max-w-[96px] truncate" style="color:var(--text-main)">
+              @{{.NavUser.Username}}
+            </span>
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24"
+                 stroke="currentColor" stroke-width="2.5" style="color:var(--text-muted)">
+              <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/>
+            </svg>
+          </button>
+
+          <!-- Dropdown menu -->
+          <div id="avatar-menu" class="hidden absolute right-0 top-full mt-2 w-56 rounded-2xl shadow-2xl z-50 overflow-hidden"
+               style="background:var(--bg-surface);border:1px solid var(--border)">
+            <!-- User info header -->
+            <div class="px-4 py-3" style="border-bottom:1px solid var(--border)">
+              <p class="font-semibold text-sm" style="color:var(--text-main)">@{{.NavUser.Username}}</p>
+              <p class="text-xs mt-0.5" style="color:var(--text-muted)">Мой аккаунт</p>
+            </div>
+            <!-- Links -->
+            <a href="/users/{{.NavUser.Username}}"
+               class="flex items-center gap-3 px-4 py-2.5 text-sm transition-colors"
+               style="color:var(--text-main)"
+               onmouseover="this.style.background=getComputedStyle(document.documentElement).getPropertyValue('--bg-hover')"
+               onmouseout="this.style.background=''">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="color:var(--text-muted)">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z"/>
+              </svg>
+              Мой профиль
+            </a>
+            <a href="/bookmarks"
+               class="flex items-center gap-3 px-4 py-2.5 text-sm transition-colors"
+               style="color:var(--text-main)"
+               onmouseover="this.style.background=getComputedStyle(document.documentElement).getPropertyValue('--bg-hover')"
+               onmouseout="this.style.background=''">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="color:var(--text-muted)">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0 1 11.186 0Z"/>
+              </svg>
+              Закладки
+            </a>
+            <a href="/notifications"
+               class="flex items-center gap-3 px-4 py-2.5 text-sm transition-colors"
+               style="color:var(--text-main)"
+               onmouseover="this.style.background=getComputedStyle(document.documentElement).getPropertyValue('--bg-hover')"
+               onmouseout="this.style.background=''">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="color:var(--text-muted)">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0"/>
+              </svg>
+              Уведомления
+            </a>
+            {{if .NavUser.IsAdmin}}
+            <a href="/admin"
+               class="flex items-center gap-3 px-4 py-2.5 text-sm transition-colors"
+               style="color:#6366f1"
+               onmouseover="this.style.background=getComputedStyle(document.documentElement).getPropertyValue('--bg-hover')"
+               onmouseout="this.style.background=''">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.325.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 0 1 1.37.49l1.296 2.247a1.125 1.125 0 0 1-.26 1.431l-1.003.827c-.293.241-.438.613-.43.992a7.723 7.723 0 0 1 0 .255c-.008.378.137.75.43.991l1.004.827c.424.35.534.955.26 1.43l-1.298 2.247a1.125 1.125 0 0 1-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.47 6.47 0 0 1-.22.128c-.331.183-.581.495-.644.869l-.213 1.281c-.09.543-.56.94-1.11.94h-2.594c-.55 0-1.019-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 0 1-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 0 1-1.369-.49l-1.297-2.247a1.125 1.125 0 0 1 .26-1.431l1.004-.827c.292-.24.437-.613.43-.991a6.932 6.932 0 0 1 0-.255c.007-.38-.138-.751-.43-.992l-1.004-.827a1.125 1.125 0 0 1-.26-1.43l1.297-2.247a1.125 1.125 0 0 1 1.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.086.22-.128.332-.183.582-.495.644-.869l.214-1.28Z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/>
+              </svg>
+              Админ панель
+            </a>
+            {{end}}
+            <!-- Divider + Logout -->
+            <div style="border-top:1px solid var(--border)" class="mt-1">
+              <a href="/logout"
+                 class="flex items-center gap-3 px-4 py-2.5 text-sm transition-colors mt-1"
+                 style="color:#ef4444"
+                 onmouseover="this.style.background=getComputedStyle(document.documentElement).getPropertyValue('--bg-hover')"
+                 onmouseout="this.style.background=''">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15M12 9l-3 3m0 0 3 3m-3-3h12.75"/>
+                </svg>
+                Выйти
+              </a>
+            </div>
+          </div>
+        </div>
+
+        {{else}}
+        <!-- Гость: кнопки входа/регистрации -->
+        <a href="/login" class="text-sm px-4 py-1.5 rounded-lg transition-colors"
+           style="color:var(--text-muted)"
+           onmouseover="this.style.color=getComputedStyle(document.documentElement).getPropertyValue('--text-main');this.style.background=getComputedStyle(document.documentElement).getPropertyValue('--bg-hover')"
+           onmouseout="this.style.color=getComputedStyle(document.documentElement).getPropertyValue('--text-muted');this.style.background=''">
+          Войти
+        </a>
+        <a href="/register" class="text-sm px-4 py-1.5 rounded-lg font-medium text-white transition-colors"
+           style="background:var(--accent)"
+           onmouseover="this.style.background=getComputedStyle(document.documentElement).getPropertyValue('--accent-h')"
+           onmouseout="this.style.background=getComputedStyle(document.documentElement).getPropertyValue('--accent')">
+          Регистрация
+        </a>
+        {{end}}
+
+      </div>
+    </div>
+  </nav>
+
+  <!-- Layout: center column + optional right sidebar -->
+  <div class="max-w-6xl mx-auto px-4 py-8 flex gap-6 justify-center">
+
+    <!-- Main content: всегда ограничен max-w-2xl -->
+    <main class="w-full max-w-2xl min-w-0">
+      {{template "content" .}}
+    </main>
+
+    <!-- Sidebar (injected by page templates that define "sidebar" block) -->
+    {{block "sidebar" .}}{{end}}
+
+  </div>
+
+  <script>
+    // Apply saved theme immediately (before paint)
+    (function() {
+      document.documentElement.setAttribute('data-theme',
+        localStorage.getItem('sx-theme') || 'default');
+    })();
+
+    function setTheme(t) {
+      document.documentElement.setAttribute('data-theme', t);
+      localStorage.setItem('sx-theme', t);
+      closeAllMenus();
+    }
+
+    function closeAllMenus() {
+      document.getElementById('theme-menu').classList.add('hidden');
+      var am = document.getElementById('avatar-menu');
+      if (am) am.classList.add('hidden');
+    }
+
+    function toggleAvatarMenu() {
+      var m = document.getElementById('avatar-menu');
+      var tm = document.getElementById('theme-menu');
+      tm.classList.add('hidden');
+      m.classList.toggle('hidden');
+    }
+
+    document.getElementById('theme-btn').addEventListener('click', function(e) {
+      e.stopPropagation();
+      var am = document.getElementById('avatar-menu');
+      if (am) am.classList.add('hidden');
+      document.getElementById('theme-menu').classList.toggle('hidden');
+    });
+
+    document.addEventListener('click', function(e) {
+      if (!e.target.closest('#theme-btn') && !e.target.closest('#theme-menu') &&
+          !e.target.closest('#avatar-btn') && !e.target.closest('#avatar-menu')) {
+        closeAllMenus();
+      }
+    });
+  </script>
+
+</body>
+</html>
+{{end}}

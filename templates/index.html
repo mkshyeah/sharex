@@ -1,0 +1,139 @@
+{{define "content"}}
+
+<!-- Stories Bar — always visible, upload button stays even when no stories -->
+{{template "stories_bar" .}}
+
+<!-- Форма создания поста -->
+<div class="rounded-2xl p-5 mb-6 shadow-lg"
+     style="background:var(--bg-surface);border:1px solid var(--border)">
+  <form
+    hx-post="/posts"
+    hx-target="#post-list"
+    hx-swap="afterbegin"
+    hx-encoding="multipart/form-data"
+    hx-on::after-request="if(event.detail.successful) this.reset(); document.getElementById('img-label').textContent='Изображение'"
+  >
+    <textarea
+      id="post-content"
+      name="content"
+      required maxlength="500" rows="3"
+      placeholder="Что у вас нового? Используйте #хэштеги и @упоминания"
+      class="w-full rounded-xl px-4 py-3 text-sm resize-none focus:outline-none focus:ring-2 transition"
+      style="background:var(--bg-hover);border:1px solid var(--border);color:var(--text-main)"
+    ></textarea>
+    <!-- AI hashtag suggestions -->
+    <div class="mt-2 flex items-center gap-2">
+      <button type="button" id="ai-tag-btn"
+        hx-post="/api/suggest-tags"
+        hx-include="#post-content"
+        hx-target="#ai-tags-result"
+        hx-swap="innerHTML"
+        hx-indicator="#ai-spinner"
+        class="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg transition-colors font-medium"
+        style="background:rgba(99,102,241,0.15);color:#6366f1;border:1px solid rgba(99,102,241,0.3)"
+        onmouseover="this.style.background='rgba(99,102,241,0.25)'"
+        onmouseout="this.style.background='rgba(99,102,241,0.15)'">
+        ✨ AI хэштеги
+        <span id="ai-spinner" class="htmx-indicator text-xs">...</span>
+      </button>
+      <div id="ai-tags-result" class="flex-1"></div>
+    </div>
+    <div class="flex items-center justify-between mt-3">
+      <label class="cursor-pointer flex items-center gap-2 text-sm transition-colors"
+             style="color:var(--text-muted)"
+             onmouseover="this.style.color=getComputedStyle(document.documentElement).getPropertyValue('--text-main')"
+             onmouseout="this.style.color=getComputedStyle(document.documentElement).getPropertyValue('--text-muted')">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24"
+             stroke="currentColor" stroke-width="1.5">
+          <path stroke-linecap="round" stroke-linejoin="round"
+                d="m2.25 15.75 5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Zm10.5-11.25h.008v.008h-.008V8.25Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z"/>
+        </svg>
+        <span id="img-label">Изображение</span>
+        <input type="file" name="image" accept="image/*" class="hidden"
+               onchange="document.getElementById('img-label').textContent = this.files[0]?.name ?? 'Изображение'"/>
+      </label>
+
+      <!-- Кнопка "Добавить историю" — триггерит input из stories_bar -->
+      <button type="button"
+              onclick="document.getElementById('story-file-input').click()"
+              class="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg transition-colors"
+              style="color:var(--text-muted);background:var(--bg-hover)"
+              onmouseover="this.style.color=getComputedStyle(document.documentElement).getPropertyValue('--accent')"
+              onmouseout="this.style.color=getComputedStyle(document.documentElement).getPropertyValue('--text-muted')">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24"
+             stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="9" stroke-width="1.5"/>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v8m-4-4h8"/>
+        </svg>
+        История
+      </button>
+
+      <button type="submit"
+              class="text-white text-sm font-semibold px-5 py-2 rounded-xl transition-colors"
+              style="background:var(--accent)"
+              onmouseover="this.style.background=getComputedStyle(document.documentElement).getPropertyValue('--accent-h')"
+              onmouseout="this.style.background=getComputedStyle(document.documentElement).getPropertyValue('--accent')">
+        Опубликовать
+      </button>
+    </div>
+  </form>
+</div>
+
+<!-- Табы ленты -->
+<div class="flex gap-1 rounded-xl p-1 border mb-5"
+     style="background:var(--bg-surface);border-color:var(--border)">
+  <a href="/?tab=all"
+     class="flex-1 text-center text-sm py-2 rounded-lg font-medium transition-colors"
+     style="{{if eq .Tab "all"}}background:var(--accent);color:#fff{{else}}color:var(--text-muted){{end}}">
+    Все
+  </a>
+  <a href="/?tab=following"
+     class="flex-1 text-center text-sm py-2 rounded-lg font-medium transition-colors"
+     style="{{if eq .Tab "following"}}background:var(--accent);color:#fff{{else}}color:var(--text-muted){{end}}">
+    Подписки
+  </a>
+  <a href="/?tab=trending"
+     class="flex-1 text-center text-sm py-2 rounded-lg font-medium transition-colors"
+     style="{{if eq .Tab "trending"}}background:var(--accent);color:#fff{{else}}color:var(--text-muted){{end}}">
+    🔥 Тренды
+  </a>
+</div>
+
+<!-- Лента -->
+<div id="post-list" class="flex flex-col gap-4">
+  {{range .Posts}}
+    {{template "post_card" (dict "Post" . "UserID" $.UserID)}}
+  {{else}}
+    <div class="text-center py-16" style="color:var(--text-muted)">
+      <p class="text-4xl mb-3">✦</p>
+      {{if eq $.Tab "following"}}
+        <p class="text-sm">Подпишитесь на кого-нибудь, чтобы видеть их посты здесь</p>
+        <a href="/search" class="mt-3 inline-block text-sm hover:underline" style="color:var(--accent)">
+          Найти людей →
+        </a>
+      {{else if eq $.Tab "trending"}}
+        <p class="text-sm">Пока нет трендовых постов за последние 48 ч</p>
+      {{else}}
+        <p class="text-sm">Постов пока нет. Будьте первым!</p>
+      {{end}}
+    </div>
+  {{end}}
+</div>
+
+<script>
+function insertHashtag(tag) {
+  var ta = document.getElementById('post-content');
+  if (!ta) return;
+  var val = ta.value;
+  var needle = '#' + tag;
+  if (val.indexOf(needle) !== -1) return;
+  ta.value = val + (val.length && val[val.length-1] !== ' ' ? ' ' : '') + needle + ' ';
+  ta.focus();
+}
+</script>
+
+{{end}}
+
+{{define "sidebar"}}
+{{template "top5_sidebar" .}}
+{{end}}

@@ -1,0 +1,19 @@
+{{define "follow_button"}}
+<div id="follow-btn-{{.UserID}}">
+  {{if not .IsOwnProfile}}
+  <button
+    hx-post="/users/{{.Username}}/follow"
+    hx-target="#follow-btn-{{.UserID}}"
+    hx-swap="outerHTML"
+    class="text-sm font-semibold px-4 py-1.5 rounded-lg transition-all
+           {{if .IsFollowing}}
+             bg-gray-700 hover:bg-red-900/30 hover:text-red-400 text-gray-300 border border-gray-600
+           {{else}}
+             bg-indigo-600 hover:bg-indigo-500 text-white
+           {{end}}"
+  >
+    {{if .IsFollowing}}Отписаться{{else}}Подписаться{{end}}
+  </button>
+  {{end}}
+</div>
+{{end}}

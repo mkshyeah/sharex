@@ -1,0 +1,36 @@
+{{define "content"}}
+<div class="space-y-4">
+
+  <div class="flex items-center gap-3">
+    <div class="w-12 h-12 rounded-2xl bg-indigo-600/20 border border-indigo-600/30
+                flex items-center justify-center">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-indigo-400" fill="none"
+           viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+        <path stroke-linecap="round" stroke-linejoin="round"
+              d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0 1 11.186 0Z"/>
+      </svg>
+    </div>
+    <div>
+      <h1 class="text-xl font-bold text-white">Закладки</h1>
+      <p class="text-xs text-gray-500">{{len .Posts}} сохранённых публикаций</p>
+    </div>
+  </div>
+
+  <div class="flex flex-col gap-4 pt-2">
+    {{range .Posts}}
+      {{template "post_card" (dict "Post" . "UserID" $.UserID)}}
+    {{else}}
+      <div class="text-center py-16 text-gray-600">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 mx-auto mb-3 opacity-30" fill="none"
+             viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+          <path stroke-linecap="round" stroke-linejoin="round"
+                d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0 1 11.186 0Z"/>
+        </svg>
+        <p class="text-sm">Вы ещё ничего не сохранили</p>
+        <a href="/" class="mt-3 inline-block text-indigo-400 text-sm hover:underline">Перейти в ленту →</a>
+      </div>
+    {{end}}
+  </div>
+
+</div>
+{{end}}

@@ -1,0 +1,12 @@
+{{define "admin_role_btn"}}
+<button
+  hx-post="/admin/users/{{.ID}}/toggle-admin"
+  hx-target="#role-{{.ID}}"
+  hx-swap="innerHTML"
+  class="px-3 py-1 rounded-lg text-xs font-medium transition-colors"
+  style="{{if .IsAdmin}}background:rgba(99,102,241,0.2);color:#6366f1{{else}}background:var(--bg-hover);color:var(--text-muted){{end}}"
+  onmouseover="this.style.opacity='0.8'"
+  onmouseout="this.style.opacity='1'">
+  {{if .IsAdmin}}Админ{{else}}Юзер{{end}}
+</button>
+{{end}}

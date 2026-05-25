@@ -1,0 +1,81 @@
+{{define "content"}}
+<div class="space-y-4">
+
+  <!-- Табы: Пользователи | Посты -->
+  <div class="flex gap-1 bg-gray-900 rounded-xl p-1 border border-gray-800">
+    <a href="/search?q={{.Query}}&type=users"
+       class="flex-1 text-center text-sm py-2 rounded-lg font-medium transition-colors
+              {{if eq .SearchType "users"}}bg-indigo-600 text-white{{else}}text-gray-400 hover:text-white hover:bg-gray-800{{end}}">
+      Пользователи
+    </a>
+    <a href="/search?q={{.Query}}&type=posts"
+       class="flex-1 text-center text-sm py-2 rounded-lg font-medium transition-colors
+              {{if eq .SearchType "posts"}}bg-indigo-600 text-white{{else}}text-gray-400 hover:text-white hover:bg-gray-800{{end}}">
+      Посты
+    </a>
+  </div>
+
+  {{if not .Query}}
+  <div class="text-center py-16 text-gray-600">
+    <p class="text-4xl mb-3">🔍</p>
+    <p class="text-sm">Введите запрос в строку поиска выше</p>
+  </div>
+  {{else if eq .SearchType "posts"}}
+
+    {{range .Posts}}
+      {{template "post_card" (dict "Post" . "UserID" $.UserID)}}
+    {{else}}
+      <div class="text-center py-12 text-gray-600">
+        <p class="text-3xl mb-2">🤷</p>
+        <p class="text-sm">По запросу «{{$.Query}}» постов не найдено</p>
+      </div>
+    {{end}}
+
+  {{else}}
+
+    {{range .Users}}
+    <div class="bg-gray-900 rounded-2xl p-4 border border-gray-800 flex items-center gap-4">
+
+      {{if .AvatarURL}}
+      <a href="/users/{{.Username}}">
+        <img src="{{.AvatarURL}}" alt="avatar"
+             class="w-12 h-12 rounded-full object-cover flex-shrink-0 hover:opacity-80 transition-opacity"/>
+      </a>
+      {{else}}
+      <a href="/users/{{.Username}}">
+        <div class="w-12 h-12 rounded-full bg-indigo-600 flex items-center justify-center
+                    text-lg font-bold text-white flex-shrink-0 hover:opacity-80 transition-opacity select-none">
+          {{initial .Username}}
+        </div>
+      </a>
+      {{end}}
+
+      <div class="flex-1 min-w-0">
+        <a href="/users/{{.Username}}"
+           class="font-semibold text-white hover:text-indigo-400 transition-colors">
+          @{{.Username}}
+        </a>
+        {{if .Bio}}
+        <p class="text-xs text-gray-500 mt-0.5 truncate">{{.Bio}}</p>
+        {{end}}
+        <p class="text-xs text-gray-600 mt-0.5">{{.FollowerCount}} подписчиков</p>
+      </div>
+
+      {{template "follow_button" (dict
+        "UserID"       .ID
+        "Username"     .Username
+        "IsFollowing"  .IsFollowing
+        "IsOwnProfile" (eq .ID $.ViewerID)
+      )}}
+    </div>
+    {{else}}
+      <div class="text-center py-12 text-gray-600">
+        <p class="text-3xl mb-2">🤷</p>
+        <p class="text-sm">По запросу «{{$.Query}}» никого не найдено</p>
+      </div>
+    {{end}}
+
+  {{end}}
+
+</div>
+{{end}}

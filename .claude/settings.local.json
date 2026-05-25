@@ -1,0 +1,26 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(make docker-down *)",
+      "Bash(make docker-up *)",
+      "Bash(docker compose *)",
+      "Bash(curl -s -c /tmp/sx_cookies.txt -b /tmp/sx_cookies.txt -X POST http://localhost:8080/login -d 'email=maks@example.com&password=password123' -w '\\\\nHTTP %{http_code}' -L -o /tmp/login_out.txt)",
+      "Read(//tmp/**)",
+      "Bash(curl -s -c /tmp/sx_cookies.txt -b /tmp/sx_cookies.txt -X POST http://localhost:8080/posts/1/bookmark -w 'HTTP %{http_code}' -o /tmp/bm_add.txt)",
+      "Bash(curl -s -b /tmp/sx_cookies.txt http://localhost:8080/bookmarks -w '\\\\nHTTP %{http_code}' -o /tmp/bm_page.txt)",
+      "Bash(curl -sc /tmp/sx_cookies.txt -d \"email=verifybot@test.com&password=testpass123\" http://localhost:8080/login -L)",
+      "Bash(curl -sc /tmp/sx_cookies.txt -X POST -d \"email=verifybot@test.com&password=testpass123\" http://localhost:8080/login -w \"\\\\nstatus: %{http_code}\\\\n\")",
+      "Bash(curl -sb /tmp/sx_cookies.txt http://localhost:8080/chats/1 -w \"\\\\nchat status: %{http_code}\\\\n\")",
+      "Bash(curl -c /tmp/sx_cookies2.txt -X POST -d 'email=verifybot@test.com&password=testpass123' -b '' http://localhost:8080/login -w '\\\\nHTTP: %{http_code}\\\\n')",
+      "Bash(curl -v -X POST -d 'email=verifybot@test.com&password=testpass123' http://localhost:8080/login)",
+      "Bash(curl -v -X POST -d 'email=test1@test.com&password=testpass123' http://localhost:8080/login)",
+      "Bash(docker exec sharex-db-1 *)",
+      "Bash(curl -v -c /tmp/sx_new.txt -X POST -d 'email=verify@test.com&password=testpass123' http://localhost:8080/login)",
+      "Bash(curl -v -c /tmp/sx_new.txt -X POST -d 'email=maks@email.com&password=testpass123' http://localhost:8080/login)",
+      "Bash(curl -b token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3ODAzMTYyNjQsInN1YiI6NX0.8eZaMsvqTg19WLqZBwlvYqwg0ADrJKDdEJI-lx59qFQ http://localhost:8080/chats/1 -w '\\\\nHTTP: %{http_code}\\\\n')",
+      "Bash(curl -v -c /tmp/sx3.txt -X POST -d 'username=testchat&email=testchat@test.com&password=pass123456' http://localhost:8080/register)",
+      "Bash(curl -Lvc /tmp/sx3.txt -X POST -d 'username=testchat2&email=testchat2@test.com&password=pass123456' http://localhost:8080/register)",
+      "Bash(curl -v -c /tmp/sx3.txt -b /tmp/sx3.txt -X POST -d 'email=maks@email.com&password=12345678' -L http://localhost:8080/login)"
+    ]
+  }
+}

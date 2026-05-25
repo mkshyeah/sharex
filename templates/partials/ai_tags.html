@@ -1,0 +1,16 @@
+{{define "ai_tags"}}
+{{if .Error}}
+<p class="text-xs" style="color:var(--text-muted)">{{.Error}}</p>
+{{else if .Tags}}
+<div class="flex flex-wrap gap-1.5 mt-1">
+  {{range .Tags}}
+  <button type="button"
+    onclick="insertHashtag('{{.}}')"
+    class="px-2.5 py-1 rounded-full text-xs font-medium transition-all hover:scale-105 cursor-pointer"
+    style="background:rgba(99,102,241,0.15);color:#6366f1;border:1px solid rgba(99,102,241,0.3)">
+    #{{.}}
+  </button>
+  {{end}}
+</div>
+{{end}}
+{{end}}

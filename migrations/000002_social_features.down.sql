@@ -1,0 +1,6 @@
+DROP TABLE IF EXISTS comments;
+DROP INDEX IF EXISTS idx_follows_following;
+DROP TABLE IF EXISTS follows;
+ALTER TABLE posts  DROP COLUMN IF EXISTS image_url;
+ALTER TABLE users  DROP COLUMN IF EXISTS avatar_url;
+ALTER TABLE users  DROP COLUMN IF EXISTS bio;

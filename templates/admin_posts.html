@@ -1,0 +1,70 @@
+{{define "content"}}
+<div class="space-y-5">
+
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-black" style="color:var(--text-main)">Модерация постов</h1>
+      <p class="text-sm mt-0.5" style="color:var(--text-muted)">{{len .Posts}} публикаций</p>
+    </div>
+    <a href="/admin" class="px-4 py-2 rounded-xl text-sm font-medium transition-colors"
+       style="background:var(--bg-hover);color:var(--text-muted)"
+       onmouseover="this.style.color=getComputedStyle(document.documentElement).getPropertyValue('--accent')"
+       onmouseout="this.style.color=getComputedStyle(document.documentElement).getPropertyValue('--text-muted')">
+      ← Дашборд
+    </a>
+  </div>
+
+  <div class="space-y-3">
+    {{range .Posts}}
+    <div id="admin-post-{{.ID}}"
+         class="rounded-2xl p-4 flex gap-4 items-start htmx-added"
+         style="background:var(--bg-surface);border:1px solid var(--border)">
+
+      <!-- Author avatar -->
+      <a href="/users/{{.Username}}" class="flex-shrink-0">
+        {{if .AvatarURL}}
+        <img src="{{.AvatarURL}}" class="w-9 h-9 rounded-full object-cover"/>
+        {{else}}
+        <div class="w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold text-white"
+             style="background:var(--accent)">{{initial .Username}}</div>
+        {{end}}
+      </a>
+
+      <!-- Content -->
+      <div class="flex-1 min-w-0">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <a href="/users/{{.Username}}" class="font-semibold text-sm hover:underline"
+               style="color:var(--text-main)">@{{.Username}}</a>
+            <span class="text-xs ml-2" style="color:var(--text-muted)">{{.CreatedAt.Format "02.01.2006 15:04"}}</span>
+          </div>
+          <!-- Delete button -->
+          <button
+            hx-delete="/admin/posts/{{.ID}}"
+            hx-target="#admin-post-{{.ID}}"
+            hx-swap="outerHTML swap:0.3s"
+            hx-confirm="Удалить этот пост?"
+            class="flex-shrink-0 px-3 py-1 rounded-lg text-xs font-medium transition-colors"
+            style="background:rgba(239,68,68,0.15);color:#ef4444"
+            onmouseover="this.style.background='rgba(239,68,68,0.3)'"
+            onmouseout="this.style.background='rgba(239,68,68,0.15)'">
+            Удалить
+          </button>
+        </div>
+        <p class="text-sm mt-1.5 leading-relaxed" style="color:var(--text-main)">{{truncate .Content 200}}</p>
+        {{if .ImageURL}}
+        <img src="{{.ImageURL}}" class="mt-2 rounded-xl max-h-40 object-cover"/>
+        {{end}}
+        <div class="flex gap-4 mt-2 text-xs" style="color:var(--text-muted)">
+          <span>❤️ {{.LikeCount}}</span>
+          <span>💬 {{.CommentCount}}</span>
+          <span>ID: {{.ID}}</span>
+        </div>
+      </div>
+    </div>
+    {{else}}
+    <div class="text-center py-12" style="color:var(--text-muted)">Постов пока нет</div>
+    {{end}}
+  </div>
+</div>
+{{end}}

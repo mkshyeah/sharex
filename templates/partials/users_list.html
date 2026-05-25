@@ -1,0 +1,25 @@
+{{define "users_list"}}
+{{range .Users}}
+<a href="/users/{{.Username}}" onclick="closeFollowModal()"
+   class="flex items-center gap-3 p-2.5 rounded-xl transition-colors"
+   style="color:var(--text-main)"
+   onmouseover="this.style.background=getComputedStyle(document.documentElement).getPropertyValue('--bg-hover')"
+   onmouseout="this.style.background=''">
+  {{if .AvatarURL}}
+  <img src="{{.AvatarURL}}" alt="avatar" class="w-10 h-10 rounded-full object-cover flex-shrink-0"/>
+  {{else}}
+  <div class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm text-white flex-shrink-0"
+       style="background:var(--accent)">
+    {{initial .Username}}
+  </div>
+  {{end}}
+  <div class="flex-1 min-w-0">
+    <p class="font-semibold text-sm">@{{.Username}}</p>
+    {{if .Bio}}<p class="text-xs truncate mt-0.5" style="color:var(--text-muted)">{{.Bio}}</p>{{end}}
+    <p class="text-xs mt-0.5" style="color:var(--text-muted)">{{.FollowerCount}} подписчиков</p>
+  </div>
+</a>
+{{else}}
+<p class="text-sm text-center py-6" style="color:var(--text-muted)">Список пуст</p>
+{{end}}
+{{end}}
